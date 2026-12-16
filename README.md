@@ -108,3 +108,8 @@ dealportrait decks publish 456
 - Minimal footprint: only one runtime dependency (`commander`) using Node's native `fetch`, `crypto`, and `http`.
 - Source code is MIT-licensed and open at [github.com/dealportrait/cli](https://github.com/dealportrait/cli).
 - Full documentation at [dealportrait.com/docs/cli/](https://dealportrait.com/docs/cli/).
+
+## Related Repositories
+
+- **Agent Skills (`skills.sh` / ClawHub / Claude Marketplace):** [dealportrait/skills](https://github.com/dealportrait/skills) (`npx skills add dealportrait/skills -g`)
+- **Hosted OAuth 2.1 MCP Server & Plugin:** [dealportrait/dealportrait-mcp](https://github.com/dealportrait/dealportrait-mcp) (`https://mcp.dealportrait.com/mcp`)
