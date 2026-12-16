@@ -1,0 +1,49 @@
+{
+  "name": "dealportrait",
+  "version": "1.0.0",
+  "description": "Official CLI for DealPortrait: build, lint, publish, and track co-branded B2B sales proposals and digital sales rooms from your terminal or AI agent.",
+  "type": "module",
+  "license": "MIT",
+  "author": "AreYouMan s.r.o. <hello@dealportrait.com>",
+  "homepage": "https://dealportrait.com/docs/cli/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dealportrait/cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dealportrait/cli/issues"
+  },
+  "keywords": [
+    "dealportrait",
+    "b2b",
+    "sales-proposals",
+    "digital-sales-room",
+    "ai-agent",
+    "cli",
+    "openclaw",
+    "mcp"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "dealportrait": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
+    "prepublishOnly": "npm run test"
+  },
+  "dependencies": {
+    "commander": "^13.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
