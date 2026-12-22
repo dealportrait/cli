@@ -30,9 +30,18 @@ export interface SellerProfile {
   case_studies?: string;
 }
 
+export interface OfferPlaybookSummary {
+  offer_id: string;
+  offer_name?: string;
+  target_icp?: string;
+  is_default?: boolean;
+}
+
 export interface PlaybookResponse {
   success: boolean;
   workspace_id: string;
+  active_offer_id?: string | null;
+  offers?: OfferPlaybookSummary[];
   seller_profile: SellerProfile;
   stored_documents: Array<Record<string, unknown>>;
 }
@@ -63,6 +72,8 @@ export interface DeckSummary {
   views?: number;
   public_url?: string;
   preview_url?: string;
+  edit_url?: string;
+  manage_url?: string;
 }
 
 export interface BlueprintSchemaResponse {

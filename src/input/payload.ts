@@ -16,9 +16,9 @@ async function readStdinUtf8(): Promise<string> {
 }
 
 /**
- * Load and parse a JSON object payload from a file path or `-` (stdin).
+ * Load and parse any JSON object or array payload from a file path or `-` (stdin).
  */
-export async function readJsonPayload(fileArg: string): Promise<Record<string, unknown>> {
+export async function readJsonValue(fileArg: string): Promise<unknown> {
   const clean = (fileArg || '').trim();
   if (!clean) {
     throw new CliError('Missing --file path (or pass `--file -` to read JSON from stdin).', {
@@ -40,21 +40,25 @@ export async function readJsonPayload(fileArg: string): Promise<Record<string, u
     throw new CliError(`JSON payload from "${clean}" is empty.`, { exitCode: ExitCode.USAGE });
   }
 
-  let parsed: unknown;
   try {
-    parsed = JSON.parse(raw);
+    return JSON.parse(raw);
   } catch (err: any) {
     throw new CliError(`Invalid JSON in "${clean}": ${err?.message || err}`, {
       exitCode: ExitCode.USAGE,
     });
   }
+}
 
+/**
+ * Load and parse a JSON object payload from a file path or `-` (stdin).
+ */
+export async function readJsonPayload(fileArg: string): Promise<Record<string, unknown>> {
+  const parsed = await readJsonValue(fileArg);
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new CliError(`JSON payload in "${clean}" must be a JSON object.`, {
+    throw new CliError(`JSON payload in "${(fileArg || '').trim()}" must be a JSON object.`, {
       exitCode: ExitCode.USAGE,
     });
   }
-
   return parsed as Record<string, unknown>;
 }
 

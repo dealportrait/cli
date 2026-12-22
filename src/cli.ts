@@ -1,12 +1,14 @@
 import { Command } from 'commander';
 import { registerAuthCommands } from './commands/auth.js';
+import { registerBatchCommands } from './commands/batches.js';
 import { registerBlueprintCommands } from './commands/blueprints.js';
 import { registerDeckCommands } from './commands/decks.js';
 import { registerDoctorCommand } from './commands/doctor.js';
+import { registerDocumentCommands } from './commands/documents.js';
 import { registerPlaybookCommands } from './commands/playbook.js';
 import { registerProspectCommands } from './commands/prospects.js';
 
-export const CLI_VERSION = '1.0.0';
+export const CLI_VERSION = '1.1.0';
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -43,9 +45,11 @@ Environment variables:
   registerAuthCommands(program);
   registerDoctorCommand(program);
   registerPlaybookCommands(program);
+  registerDocumentCommands(program);
   registerProspectCommands(program);
   registerDeckCommands(program);
   registerBlueprintCommands(program);
+  registerBatchCommands(program);
 
   return program;
 }

@@ -130,6 +130,122 @@ test('CLI E2E workflows: help, example, auth, prospects, decks lifecycle, screen
       return;
     }
 
+    if (req.method === 'GET' && url.pathname === '/v1/playbook') {
+      res.end(
+        JSON.stringify({
+          success: true,
+          workspace_id: 'ws_100',
+          active_offer_id: url.searchParams.get('offer_id') || null,
+          offers: [{ offer_id: 'gtm-agencies', offer_name: 'GTM Agency Offer', target_icp: '3-30 person agencies', is_default: true }],
+          seller_profile: { company_name: 'Formwerk Studio', active_language: 'en', available_languages: ['en'] },
+          stored_documents: [],
+        })
+      );
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/v1/documents') {
+      res.statusCode = 201;
+      res.end(
+        JSON.stringify({
+          success: true,
+          workspace_id: 'ws_100',
+          saved_documents: [
+            {
+              id: 'doc_1',
+              scope: body.scope,
+              offer_id: body.offer_id || null,
+              company_id: body.company_id || null,
+              mime_type: body.mime_type,
+              public_embed_url: 'https://app.dealportrait.com/media/logo-1.png',
+            },
+          ],
+        })
+      );
+      return;
+    }
+
+    if (req.method === 'PATCH' && url.pathname === '/v1/prospects/comp_42') {
+      res.end(
+        JSON.stringify({
+          success: true,
+          workspace_id: 'ws_100',
+          company: { id: 'comp_42', name: 'Acme' },
+          received_body: body,
+        })
+      );
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/v1/prospects/comp_42/notes') {
+      res.statusCode = 201;
+      res.end(JSON.stringify({ success: true, company_id: 'comp_42', note: body.note }));
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/v1/prospects/comp_42/stakeholders') {
+      res.statusCode = 201;
+      res.end(JSON.stringify({ success: true, company_id: 'comp_42', count: body.stakeholders?.length || 0 }));
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/v1/blueprints/456/enable') {
+      res.end(
+        JSON.stringify({
+          success: true,
+          project_id: 456,
+          is_blueprint: Boolean(body.is_blueprint),
+          edit_url: 'https://app.dealportrait.com/editor/456',
+        })
+      );
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/v1/batches') {
+      res.end(
+        JSON.stringify({
+          success: true,
+          batches: [{ batch_id: 'batch_q2', batch_name: 'Q2 GTM', room_count: 1, status: 'draft', contact_sheet_url: 'https://app.dealportrait.com/decks/batches/batch_q2' }],
+        })
+      );
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/v1/batches/batch_q2') {
+      res.end(
+        JSON.stringify({
+          success: true,
+          batch_id: 'batch_q2',
+          batch_name: 'Q2 GTM',
+          contact_sheet_url: 'https://app.dealportrait.com/decks/batches/batch_q2',
+          rooms: [
+            {
+              project_id: 701,
+              company_name: 'Clay, Inc.',
+              status: 'draft',
+              tracked_url: 'https://dealportrait.com/clay-701?u=trk_1',
+              public_url: 'https://dealportrait.com/clay-701',
+              preview_url: 'https://app.dealportrait.com/preview/701',
+              thumbnail_url: 'https://app.dealportrait.com/media/t-701.png',
+              warnings: [{ code: 'slot_overflow', message: 'Long "hook"' }],
+            },
+          ],
+        })
+      );
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/v1/batches/batch_q2/publish') {
+      res.end(
+        JSON.stringify({
+          success: true,
+          batch_id: 'batch_q2',
+          published_count: Array.isArray(body.project_ids) ? body.project_ids.length : 1,
+        })
+      );
+      return;
+    }
+
     res.statusCode = 404;
     res.end(JSON.stringify({ success: false, error: `Not found: ${url.pathname}` }));
   });
@@ -205,6 +321,66 @@ test('CLI E2E workflows: help, example, auth, prospects, decks lifecycle, screen
     // 7. Usage error exit code 2 on missing required option
     const badCli = await runCli(['decks', 'lint', 'not-a-number', '--json'], { env: baseEnv });
     assert.equal(badCli.code, 2);
+
+    // 8. v1.1.0 multi-offer playbook, documents upload, prospect Brand Kit override, blueprint enable, batches CSV export
+    const pbRes = await runCli(['playbook', 'get', '--offer', 'gtm-agencies', '--json'], { env: baseEnv });
+    assert.equal(pbRes.code, 0);
+    const pbJson = JSON.parse(pbRes.stdout);
+    assert.equal(pbJson.active_offer_id, 'gtm-agencies');
+    assert.equal(pbJson.offers.length, 1);
+
+    const mdFile = path.join(tmpDir, 'offer.md');
+    await fs.writeFile(mdFile, '# GTM Offer\nVerified proof.', 'utf8');
+    const docUploadRes = await runCli(
+      ['documents', 'upload', '--scope', 'offer', '--offer', 'gtm-agencies', '--file', mdFile, '--json'],
+      { env: baseEnv }
+    );
+    assert.equal(docUploadRes.code, 0);
+    assert.equal(JSON.parse(docUploadRes.stdout).saved_documents[0].offer_id, 'gtm-agencies');
+
+    const logoFile = path.join(tmpDir, 'logo.png');
+    await fs.writeFile(logoFile, Buffer.from(tinyPngB64, 'base64'));
+    const pUpdRes = await runCli(
+      ['prospects', 'update', 'comp_42', '--logo-file', logoFile, '--accent-hex', '#5E6AD2', '--json'],
+      { env: baseEnv }
+    );
+    assert.equal(pUpdRes.code, 0);
+    const pUpdJson = JSON.parse(pUpdRes.stdout);
+    assert.equal(pUpdJson.received_body.auto_enrich, false);
+    assert.equal(pUpdJson.received_body.logo_url, 'https://app.dealportrait.com/media/logo-1.png');
+    assert.equal(pUpdJson.received_body.accent_hex, '#5E6AD2');
+
+    const noteRes = await runCli(['prospects', 'note', 'comp_42', '--text', 'Uses Clay', '--json'], { env: baseEnv });
+    assert.equal(noteRes.code, 0);
+
+    const shRes = await runCli(['prospects', 'add-stakeholders', 'comp_42', '--file', '-', '--json'], {
+      env: baseEnv,
+      stdin: JSON.stringify([{ name: 'Jane Doe', role: 'Partner' }]),
+    });
+    assert.equal(shRes.code, 0);
+
+    const bpEnRes = await runCli(['blueprints', 'enable', '456', '--json'], { env: baseEnv });
+    assert.equal(bpEnRes.code, 0);
+    assert.equal(JSON.parse(bpEnRes.stdout).is_blueprint, true);
+
+    const bListRes = await runCli(['batches', 'list', '--json'], { env: baseEnv });
+    assert.equal(bListRes.code, 0);
+    assert.equal(JSON.parse(bListRes.stdout).batches[0].batch_id, 'batch_q2');
+
+    const bGetRes = await runCli(['batches', 'get', 'batch_q2', '--json'], { env: baseEnv });
+    assert.equal(bGetRes.code, 0);
+    assert.equal(JSON.parse(bGetRes.stdout).rooms.length, 1);
+
+    const csvPath = path.join(tmpDir, 'out.csv');
+    const bExpRes = await runCli(['batches', 'export', 'batch_q2', '--out', csvPath, '--json'], { env: baseEnv });
+    assert.equal(bExpRes.code, 0);
+    const csvText = await fs.readFile(csvPath, 'utf8');
+    assert.match(csvText, /"Clay, Inc\."/);
+    assert.match(csvText, /"Long ""hook"""/);
+
+    const bPubRes = await runCli(['batches', 'publish', 'batch_q2', '--ids', '701', '--json'], { env: baseEnv });
+    assert.equal(bPubRes.code, 0);
+    assert.equal(JSON.parse(bPubRes.stdout).published_count, 1);
   } finally {
     await new Promise<void>((resolve) => mockServer.close(() => resolve()));
     await fs.rm(tmpDir, { recursive: true, force: true });

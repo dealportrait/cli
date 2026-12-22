@@ -95,13 +95,15 @@ dealportrait decks publish 456
 | `dealportrait logout` | Remove locally stored credentials |
 | `dealportrait whoami` | Inspect user session, workspaces, role, and scopes |
 | `dealportrait doctor` | Check Node version, API gateway health, auth, and permissions |
-| `dealportrait playbook get \| set` | Read or update your localized Seller Offer Playbook |
-| `dealportrait prospects list \| get \| create` | List, inspect Brand Kits, or create and enrich prospects |
-| `dealportrait decks list \| get` | List proposals or inspect pages, outline, and sections |
+| `dealportrait playbook get \| set` | Read or update localized Seller Offer Playbooks (supports `--offer <slug>`) |
+| `dealportrait documents list \| upload` | List or upload PDFs, DOCX, Markdown, CSV, and images to Offer/Company Vault |
+| `dealportrait prospects list \| get \| create \| update \| note \| add-stakeholders` | Manage prospects, Brand Kit overrides (`--logo-file`, `--accent-hex`), notes, and stakeholders |
+| `dealportrait decks list \| get` | List proposals or inspect pages, outline, sections, and Editor URL |
 | `dealportrait decks create \| clone \| edit` | Create from structured JSON, 70/30 clone, or edit surgically |
 | `dealportrait decks lint \| screenshot` | Validate markup/contrast/leaks and capture desktop/mobile PNGs |
 | `dealportrait decks publish \| open \| signals` | Publish live buyer URLs, open in browser, or read buyer telemetry |
-| `dealportrait blueprints list \| schema \| render` | Discover Reusable Blueprints and batch-render 1-25 ABM rooms |
+| `dealportrait blueprints list \| schema \| enable \| render` | Discover Blueprints, enable Blueprint mode, inspect slots, and batch-render 1-25 ABM rooms |
+| `dealportrait batches list \| get \| open \| publish \| export` | Inspect Contact-Sheet batches, publish approved subsets, and export RFC-4180 CSV |
 
 ## Security & Trust
 

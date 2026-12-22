@@ -134,11 +134,13 @@ Examples:
       }
 
       const d = res.deck || res;
+      const resolvedId = d.id || id;
       out.keyValue([
-        ['Project ID', d.id || id],
+        ['Project ID', resolvedId],
         ['Title', d.name || res.name],
         ['Status', d.status || res.status],
         ['Preview URL', res.preview_url || d.preview_url],
+        ['Editor URL', res.edit_url || d.edit_url || `https://app.dealportrait.com/editor/${resolvedId}`],
         ['Public URL', res.public_url || d.public_url],
         ['Pages', Array.isArray(res.pages) ? res.pages.map((p: any) => p.route || '/').join(', ') : undefined],
       ]);
@@ -209,6 +211,7 @@ Examples:
         ['Project ID', res.project_id],
         ['Status', res.status],
         ['Preview URL', res.preview_url],
+        ['Editor URL', res.edit_url || `https://app.dealportrait.com/editor/${res.project_id}`],
         ['Public URL', res.public_url],
       ]);
     });
@@ -255,6 +258,7 @@ Examples:
         ['Project ID', res.project_id],
         ['Status', res.status],
         ['Preview URL', res.preview_url],
+        ['Editor URL', res.edit_url || `https://app.dealportrait.com/editor/${res.project_id}`],
         ['Public URL', res.public_url],
       ]);
     });

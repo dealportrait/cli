@@ -84,6 +84,57 @@ export function registerBlueprintCommands(program: Command): void {
     });
 
   blueprints
+    .command('enable <deck_id>')
+    .description('Enable or disable Reusable Batch Blueprint mode on an approved draft deck')
+    .option('--disable', 'Disable Blueprint mode instead of enabling it')
+    .option('--schema-file <path>', 'Optional JSON file or `-` defining custom {{slot_name}} rules')
+    .addHelpText(
+      'after',
+      `
+Examples:
+  dealportrait blueprints enable 123
+  dealportrait blueprints enable 123 --schema-file slots.json --json
+  dealportrait blueprints enable 123 --disable
+`
+    )
+    .action(async function (
+      this: Command,
+      deckIdRaw: string,
+      cmdOpts: { disable?: boolean; schemaFile?: string }
+    ) {
+      const { out, client } = getCommandRuntime(this);
+      const id = ensureBpId(deckIdRaw);
+      const schemaPayload = cmdOpts.schemaFile ? await readJsonPayload(cmdOpts.schemaFile) : undefined;
+      const res = await client.request<Record<string, any>>(`/v1/blueprints/${id}/enable`, {
+        method: 'POST',
+        body: {
+          is_blueprint: !cmdOpts.disable,
+          ...(schemaPayload !== undefined ? { blueprint_schema: schemaPayload } : {}),
+        },
+        includeWorkspaceBody: true,
+      });
+
+      if (out.json) {
+        out.writeJson(res);
+        return;
+      }
+
+      out.info(
+        out.ok(
+          cmdOpts.disable
+            ? `Disabled Blueprint mode on deck ${id}.`
+            : `Enabled Blueprint mode on deck ${id}.`
+        )
+      );
+      if (res.edit_url || res.preview_url) {
+        out.keyValue([
+          ['Preview URL', res.preview_url],
+          ['Editor URL', res.edit_url],
+        ]);
+      }
+    });
+
+  blueprints
     .command('render <blueprint_id>')
     .description('Deterministically render 1 to 25 co-branded Buyer Rooms from a Blueprint JSON file/stdin')
     .requiredOption('--file <path>', 'JSON file path or `-` for stdin')
@@ -127,18 +178,30 @@ Examples:
       }
 
       if (Array.isArray(res.results)) {
+        const warningsCount = res.results.reduce(
+          (sum: number, r: any) => sum + (Array.isArray(r.warnings) ? r.warnings.length : 0),
+          0
+        );
         out.info(out.ok(`Rendered ${res.results.length} Buyer Room(s) (batch ${res.batch_id}).`));
+        if (res.contact_sheet_url) {
+          out.info(`Contact Sheet: ${res.contact_sheet_url}`);
+        }
+        if (warningsCount > 0) {
+          out.info(`Warnings: ${warningsCount} (inspect with: dealportrait batches get ${res.batch_id})`);
+        }
         out.table(
           res.results.map((r: any) => ({
             id: r.project_id,
             company: r.company_name,
             status: r.status,
+            warns: Array.isArray(r.warnings) ? r.warnings.length : 0,
             url: r.tracked_url || r.public_url || r.preview_url || '',
           })),
           [
             { key: 'id', label: 'ID' },
             { key: 'company', label: 'COMPANY' },
             { key: 'status', label: 'STATUS' },
+            { key: 'warns', label: 'WARN' },
             { key: 'url', label: 'TRACKED URL', maxWidth: 50 },
           ],
           'No rooms rendered.'
@@ -148,6 +211,8 @@ Examples:
         out.keyValue([
           ['Batch ID', res.batch_id],
           ['Status', res.status],
+          ['Warnings', Array.isArray(res.warnings) ? res.warnings.length : 0],
+          ['Contact Sheet URL', res.contact_sheet_url],
           ['Tracked URL', res.tracked_url || res.public_url],
         ]);
       }
