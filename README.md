@@ -102,7 +102,7 @@ dealportrait decks publish 456
 | `dealportrait decks create \| clone \| edit \| delete` | Create from structured JSON, 70/30 clone, edit surgically, or delete drafts (`--yes`) |
 | `dealportrait decks lint \| screenshot` | Validate markup/contrast/leaks and capture desktop/mobile PNGs |
 | `dealportrait decks publish \| open \| signals` | Publish live buyer URLs, open in browser, or read buyer telemetry |
-| `dealportrait blueprints list \| schema \| enable \| render` | Discover Blueprints, enable Blueprint mode, inspect slots, and batch-render 1-25 ABM rooms |
+| `dealportrait blueprints list \| schema \| enable \| dry-run \| render` | Discover Blueprints, enable Blueprint mode, inspect slots, dry-run validate rows in memory, and batch-render 1-25 ABM rooms |
 | `dealportrait batches list \| get \| open \| publish \| export` | Inspect Contact-Sheet batches, publish approved subsets, and export RFC-4180 CSV |
 
 ## Security & Trust

@@ -135,6 +135,84 @@ Examples:
     });
 
   blueprints
+    .command('dry-run <blueprint_id>')
+    .description('Validate 1 to 250 batch rows in memory without creating draft decks')
+    .requiredOption('--file <path>', 'JSON file path or `-` for stdin')
+    .option('--strict', 'Exit with code 2 when any row has warnings (not just errors)')
+    .addHelpText(
+      'after',
+      `
+Examples:
+  dealportrait blueprints dry-run 123 --file abm-batch.json
+  dealportrait blueprints dry-run 123 --file abm-batch.json --strict --json
+  cat abm-batch.json | dealportrait blueprints dry-run 123 --file -
+`
+    )
+    .action(async function (
+      this: Command,
+      blueprintIdRaw: string,
+      cmdOpts: { file: string; strict?: boolean }
+    ) {
+      const { out, client } = getCommandRuntime(this);
+      const id = ensureBpId(blueprintIdRaw);
+      const payload = await readJsonPayload(cmdOpts.file);
+      const res = await client.request<Record<string, any>>(`/v1/blueprints/${id}/dry-run`, {
+        method: 'POST',
+        body: payload,
+        includeWorkspaceBody: true,
+      });
+
+      const hasErrors = Number(res.rows_with_errors || 0) > 0;
+      const hasWarnings = Number(res.rows_with_warnings || 0) > 0;
+
+      if (out.json) {
+        out.writeJson(res);
+        if (hasErrors || (cmdOpts.strict && hasWarnings)) {
+          process.exitCode = ExitCode.USAGE;
+        }
+        return;
+      }
+
+      out.keyValue([
+        ['Blueprint ID', res.blueprint_id ?? id],
+        ['Total rows', res.total_rows ?? 0],
+        ['Ready', res.ready_rows ?? 0],
+        ['With warnings', res.rows_with_warnings ?? 0],
+        ['With errors', res.rows_with_errors ?? 0],
+      ]);
+
+      const rows: any[] = Array.isArray(res.results) ? res.results : [];
+      out.table(
+        rows.map((r) => {
+          const errs: any[] = Array.isArray(r.errors) ? r.errors : [];
+          const warns: any[] = Array.isArray(r.warnings) ? r.warnings : [];
+          const topIssue = errs[0]?.code || warns[0]?.code || '-';
+          return {
+            row: r.row,
+            company: r.company_name || '(missing)',
+            status: r.status,
+            errors: errs.length,
+            warnings: warns.length,
+            top: topIssue,
+          };
+        }),
+        [
+          { key: 'row', label: 'ROW' },
+          { key: 'company', label: 'COMPANY', maxWidth: 28 },
+          { key: 'status', label: 'STATUS' },
+          { key: 'errors', label: 'ERR' },
+          { key: 'warnings', label: 'WARN' },
+          { key: 'top', label: 'TOP ISSUE', maxWidth: 26 },
+        ],
+        'No rows evaluated.'
+      );
+
+      if (hasErrors || (cmdOpts.strict && hasWarnings)) {
+        process.exitCode = ExitCode.USAGE;
+      }
+    });
+
+  blueprints
     .command('render <blueprint_id>')
     .description('Deterministically render 1 to 25 co-branded Buyer Rooms from a Blueprint JSON file/stdin')
     .requiredOption('--file <path>', 'JSON file path or `-` for stdin')

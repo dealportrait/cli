@@ -201,6 +201,33 @@ test('CLI E2E workflows: help, example, auth, prospects, decks lifecycle, screen
       return;
     }
 
+    if (req.method === 'POST' && url.pathname === '/v1/blueprints/456/dry-run') {
+      const items = Array.isArray(body.items) ? body.items : [body];
+      const hasMissing = items.some((r: any) => !String(r?.company_name || '').trim());
+      const hasWarn = items.some((r: any) => Boolean(r?.warn));
+      res.end(
+        JSON.stringify({
+          success: true,
+          ok: !hasMissing,
+          blueprint_id: 456,
+          total_rows: items.length,
+          ready_rows: hasMissing || hasWarn ? 0 : items.length,
+          rows_with_warnings: hasWarn ? 1 : 0,
+          rows_with_errors: hasMissing ? 1 : 0,
+          warning_counts: hasWarn ? { empty_wrapper: 1 } : {},
+          error_counts: hasMissing ? { missing_company_name: 1 } : {},
+          results: items.map((r: any, idx: number) => ({
+            row: idx + 1,
+            company_name: r?.company_name || '',
+            status: !String(r?.company_name || '').trim() ? 'error' : r?.warn ? 'warning' : 'ready',
+            errors: !String(r?.company_name || '').trim() ? [{ code: 'missing_company_name', message: 'Missing company_name' }] : [],
+            warnings: r?.warn ? [{ code: 'empty_wrapper', message: 'Empty () wrapper' }] : [],
+          })),
+        })
+      );
+      return;
+    }
+
     if (req.method === 'GET' && url.pathname === '/v1/batches') {
       res.end(
         JSON.stringify({
@@ -383,6 +410,28 @@ test('CLI E2E workflows: help, example, auth, prospects, decks lifecycle, screen
     const bpEnRes = await runCli(['blueprints', 'enable', '456', '--json'], { env: baseEnv });
     assert.equal(bpEnRes.code, 0);
     assert.equal(JSON.parse(bpEnRes.stdout).is_blueprint, true);
+
+    // blueprints dry-run: clean pass (0), --strict warning (2), error (2)
+    const drPass = await runCli(['blueprints', 'dry-run', '456', '--file', '-', '--json'], {
+      env: baseEnv,
+      stdin: JSON.stringify({ items: [{ company_name: 'Linear' }] }),
+    });
+    assert.equal(drPass.code, 0);
+    assert.equal(JSON.parse(drPass.stdout).ok, true);
+
+    const drStrict = await runCli(['blueprints', 'dry-run', '456', '--file', '-', '--strict', '--json'], {
+      env: baseEnv,
+      stdin: JSON.stringify({ items: [{ company_name: 'Linear', warn: true }] }),
+    });
+    assert.equal(drStrict.code, 2);
+    assert.equal(JSON.parse(drStrict.stdout).rows_with_warnings, 1);
+
+    const drErr = await runCli(['blueprints', 'dry-run', '456', '--file', '-', '--json'], {
+      env: baseEnv,
+      stdin: JSON.stringify({ items: [{ company_name: '' }] }),
+    });
+    assert.equal(drErr.code, 2);
+    assert.equal(JSON.parse(drErr.stdout).rows_with_errors, 1);
 
     const bListRes = await runCli(['batches', 'list', '--json'], { env: baseEnv });
     assert.equal(bListRes.code, 0);
