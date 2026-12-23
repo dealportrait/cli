@@ -99,7 +99,7 @@ dealportrait decks publish 456
 | `dealportrait documents list \| upload` | List or upload PDFs, DOCX, Markdown, CSV, and images to Offer/Company Vault |
 | `dealportrait prospects list \| get \| create \| update \| note \| add-stakeholders` | Manage prospects, Brand Kit overrides (`--logo-file`, `--accent-hex`), notes, and stakeholders |
 | `dealportrait decks list \| get` | List proposals or inspect pages, outline, sections, and Editor URL |
-| `dealportrait decks create \| clone \| edit` | Create from structured JSON, 70/30 clone, or edit surgically |
+| `dealportrait decks create \| clone \| edit \| delete` | Create from structured JSON, 70/30 clone, edit surgically, or delete drafts (`--yes`) |
 | `dealportrait decks lint \| screenshot` | Validate markup/contrast/leaks and capture desktop/mobile PNGs |
 | `dealportrait decks publish \| open \| signals` | Publish live buyer URLs, open in browser, or read buyer telemetry |
 | `dealportrait blueprints list \| schema \| enable \| render` | Discover Blueprints, enable Blueprint mode, inspect slots, and batch-render 1-25 ABM rooms |

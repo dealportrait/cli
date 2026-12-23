@@ -246,6 +246,11 @@ test('CLI E2E workflows: help, example, auth, prospects, decks lifecycle, screen
       return;
     }
 
+    if (req.method === 'DELETE' && url.pathname === '/v1/decks/456') {
+      res.end(JSON.stringify({ success: true, project_id: 456, deleted: true }));
+      return;
+    }
+
     res.statusCode = 404;
     res.end(JSON.stringify({ success: false, error: `Not found: ${url.pathname}` }));
   });
@@ -336,7 +341,23 @@ test('CLI E2E workflows: help, example, auth, prospects, decks lifecycle, screen
       { env: baseEnv }
     );
     assert.equal(docUploadRes.code, 0);
-    assert.equal(JSON.parse(docUploadRes.stdout).saved_documents[0].offer_id, 'gtm-agencies');
+    const docUploadJson = JSON.parse(docUploadRes.stdout);
+    assert.equal(docUploadJson.saved_documents[0].offer_id, 'gtm-agencies');
+    assert.equal(docUploadJson.public_embed_url, 'https://app.dealportrait.com/media/logo-1.png');
+
+    // UTF-8 BOM JSON payload (PowerShell 5.1 Set-Content -Encoding UTF8)
+    const bomFile = path.join(tmpDir, 'bom-deck.json');
+    await fs.writeFile(bomFile, '\uFEFF' + JSON.stringify({ title: 'BOM Deck', company_name: 'Acme', content: { hero_headline: 'Hi', hero_subheadline: 'Sub' } }), 'utf8');
+    const bomCreateRes = await runCli(['decks', 'create', '--file', bomFile, '--json'], { env: baseEnv });
+    assert.equal(bomCreateRes.code, 0);
+    assert.equal(JSON.parse(bomCreateRes.stdout).project_id, 456);
+
+    // decks delete requires --yes
+    const delNoYes = await runCli(['decks', 'delete', '456', '--json'], { env: baseEnv });
+    assert.equal(delNoYes.code, 2);
+    const delYes = await runCli(['decks', 'delete', '456', '--yes', '--json'], { env: baseEnv });
+    assert.equal(delYes.code, 0);
+    assert.equal(JSON.parse(delYes.stdout).deleted, true);
 
     const logoFile = path.join(tmpDir, 'logo.png');
     await fs.writeFile(logoFile, Buffer.from(tinyPngB64, 'base64'));

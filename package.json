@@ -1,6 +1,6 @@
 {
   "name": "dealportrait",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Official CLI for DealPortrait: build, lint, publish, and track co-branded B2B sales proposals and digital sales rooms from your terminal or AI agent.",
   "type": "module",
   "license": "MIT",

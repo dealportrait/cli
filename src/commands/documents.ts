@@ -232,18 +232,22 @@ Examples:
         includeWorkspaceBody: true,
       });
 
+      const saved = Array.isArray(res.saved_documents) ? res.saved_documents[0] : res;
+      const topEmbedUrl = res.public_embed_url || saved?.public_embed_url;
       if (out.json) {
-        out.writeJson(res);
+        out.writeJson({
+          ...res,
+          ...(topEmbedUrl ? { public_embed_url: topEmbedUrl } : {}),
+        });
         return;
       }
 
-      const saved = Array.isArray(res.saved_documents) ? res.saved_documents[0] : res;
       out.info(out.ok(`Uploaded "${title}" (${fileData.mime_type}) to ${scope} vault.`));
       out.keyValue([
         ['Document ID', saved?.id],
         ['Offer ID', saved?.offer_id || cmdOpts.offer],
         ['Company ID', saved?.company_id || cmdOpts.companyId],
-        ['Embed URL', saved?.public_embed_url],
+        ['Embed URL', topEmbedUrl],
       ]);
     });
 }

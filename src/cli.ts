@@ -8,7 +8,7 @@ import { registerDocumentCommands } from './commands/documents.js';
 import { registerPlaybookCommands } from './commands/playbook.js';
 import { registerProspectCommands } from './commands/prospects.js';
 
-export const CLI_VERSION = '1.1.0';
+export const CLI_VERSION = '1.1.1';
 
 export function buildProgram(): Command {
   const program = new Command();

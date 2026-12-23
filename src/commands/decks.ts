@@ -529,4 +529,37 @@ Examples:
         out.info(opened ? `Opened ${targetUrl}` : targetUrl);
       }
     });
+
+  decks
+    .command('delete <deck_id>')
+    .description('Permanently delete a sales deck draft or project (requires admin scope)')
+    .option('-y, --yes', 'Confirm permanent deletion')
+    .addHelpText(
+      'after',
+      `
+Examples:
+  dealportrait decks delete 47 --yes
+  dealportrait decks delete 47 --yes --json
+`
+    )
+    .action(async function (this: Command, deckIdRaw: string, cmdOpts: { yes?: boolean }) {
+      const { out, client } = getCommandRuntime(this);
+      const id = ensureValidId(deckIdRaw, 'deck_id');
+      if (!cmdOpts.yes) {
+        throw new CliError(`Refusing to delete deck ${id} without confirmation.`, {
+          exitCode: ExitCode.USAGE,
+          hint: `Re-run with --yes to permanently delete deck ${id}.`,
+        });
+      }
+      const res = await client.request<Record<string, any>>(`/v1/decks/${id}`, {
+        method: 'DELETE',
+        includeWorkspaceQuery: true,
+      });
+
+      if (out.json) {
+        out.writeJson(res);
+        return;
+      }
+      out.info(out.ok(`Deleted deck ${id}.`));
+    });
 }

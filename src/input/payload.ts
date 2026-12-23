@@ -36,6 +36,9 @@ export async function readJsonValue(fileArg: string): Promise<unknown> {
     });
   }
 
+  // Strip UTF-8 BOM (common on Windows PowerShell 5.1 Set-Content -Encoding UTF8)
+  raw = raw.replace(/^\uFEFF/, '');
+
   if (!raw.trim()) {
     throw new CliError(`JSON payload from "${clean}" is empty.`, { exitCode: ExitCode.USAGE });
   }
