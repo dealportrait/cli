@@ -1,7 +1,7 @@
 {
   "name": "dealportrait",
   "version": "1.1.2",
-  "description": "Official CLI for DealPortrait: build, lint, publish, and track co-branded B2B sales proposals and digital sales rooms from your terminal or AI agent.",
+  "description": "CLI for building, validating, publishing, and tracking interactive B2B sales proposals and Digital Sales Rooms. Built for AI agents, MCP, and ABM automation.",
   "type": "module",
   "license": "MIT",
   "author": "AreYouMan s.r.o. <hello@dealportrait.com>",
@@ -15,13 +15,28 @@
   },
   "keywords": [
     "dealportrait",
-    "b2b",
-    "sales-proposals",
+    "b2b-sales",
+    "sales-proposal",
+    "proposal-generator",
     "digital-sales-room",
-    "ai-agent",
-    "cli",
+    "buyer-room",
+    "sales-enablement",
+    "account-based-marketing",
+    "abm",
+    "revops",
+    "gtm",
+    "sales-automation",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
     "openclaw",
-    "mcp"
+    "clay",
+    "n8n",
+    "cli"
   ],
   "engines": {
     "node": ">=20.0.0"
